@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eaf4ff">
+<title>Entre Nós Dois 💙</title>
+<style>
+:root{--blue:#5b91c7;--deep:#214f7a;--ink:#30465a;--muted:#718ba4;--line:#cbdff1;--paper:#fff;--pale:#eaf4ff;--green:#287a58}
+*{box-sizing:border-box}body{margin:0;padding:18px 12px 40px;background:radial-gradient(circle at top,#fff 0,#edf6ff 58%,#dcecff 100%);color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+main{max-width:680px;margin:auto}.hero,.panel,.message{background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 28px #214f7a12}
+.hero{text-align:center;padding:28px 18px;margin-bottom:14px}.symbol{font-size:27px;letter-spacing:7px;color:var(--blue)}.kicker,.small{font:11px Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+h1{font-weight:normal;color:var(--deep);font-size:clamp(31px,8vw,43px);margin:10px 0}h2{font-weight:normal;color:var(--deep);font-size:24px;margin:5px 0 14px}
+p{line-height:1.65}.panel{padding:20px;margin:13px 0}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+label{display:block;font:13px Arial,sans-serif;color:var(--deep);margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fbfdff;color:var(--ink);font:15px Arial,sans-serif}
+textarea{min-height:135px;resize:vertical}
+button,.filebtn{border:0;border-radius:12px;padding:12px 15px;background:var(--deep);color:white;font:14px Arial,sans-serif;cursor:pointer;text-align:center}
+button.secondary{background:#e5f1ff;color:var(--deep);border:1px solid var(--line)}button.danger{background:#fff0f0;color:#9a3434;border:1px solid #f1caca}
+button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions button{flex:1;min-width:130px}
+.notice{padding:11px 13px;border-radius:11px;background:#edf7ff;color:#315c80;font:13px/1.5 Arial,sans-serif;margin-top:12px}
+.message{padding:16px;margin:10px 0}.message h3{color:var(--deep);font-size:19px;font-weight:normal;margin:4px 0}.meta{font:12px Arial,sans-serif;color:var(--muted)}.bodytext{white-space:pre-wrap;line-height:1.65;margin:12px 0}
+.empty{text-align:center;color:var(--muted);padding:20px}.hidden{display:none!important}footer{text-align:center;color:var(--muted);font:11px Arial,sans-serif;margin:22px}
+@media(max-width:430px){.panel{padding:16px}.hero{padding:24px 15px}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+ <div class="symbol">♡　❀　♡</div><div class="kicker">palavras que merecem ser guardadas</div>
+ <h1>Entre Nós Dois</h1><p>Um cantinho para guardar mensagens, lembranças e carinho. 💙</p>
+</header>
+
+<section class="panel">
+ <div class="small">01 · Seu acesso</div><h2>Quem está usando?</h2>
+ <label for="person">Escolha seu nome</label>
+ <select id="person"><option value="Davi">Davi</option><option value="Lilinha">Lilinha</option></select>
+ <div class="notice">As mensagens ficam salvas neste aparelho. Para enviar a outra pessoa, exporte o arquivo e compartilhe pelo WhatsApp ou outro aplicativo. A outra pessoa precisa importar o arquivo no diário dela.</div>
+</section>
+
+<section class="panel">
+ <div class="small">02 · Nova mensagem</div><h2>Escreva com carinho</h2>
+ <label for="recipient">Enviar para</label><select id="recipient"><option value="Lilinha">Lilinha</option><option value="Davi">Davi</option></select>
+ <label for="title">Título (opcional)</label><input id="title" maxlength="70" placeholder="Um título para sua mensagem">
+ <label for="body">Sua mensagem</label><textarea id="body" maxlength="5000" placeholder="Escreva aqui o que deseja guardar..."></textarea>
+ <div class="actions"><button id="saveShare">Salvar e compartilhar</button><button class="secondary" id="saveOnly">Só salvar aqui</button></div>
+ <div id="status" class="notice hidden" role="status"></div>
+</section>
+
+<section class="panel">
+ <div class="small">03 · Mensagens recebidas</div><h2>Seu cantinho</h2>
+ <p class="meta">As mensagens importadas para este aparelho aparecem aqui.</p>
+ <div class="actions"><button class="secondary" id="importBtn">Importar arquivo</button><button class="secondary" id="exportBtn">Exportar minhas mensagens</button><input class="hidden" type="file" id="fileInput" accept=".json,application/json"></div>
+ <div id="messages"></div>
+</section>
+<footer>Entre Nós Dois 💙 · feito para guardar o que importa</footer>
+</main>
+<script>
+const KEY='entreNosDois_mensagens_v1';
+const $=id=>document.getElementById(id);
+let messages=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(messages));render()}
+function id(){return 'msg-'+Date.now()+'-'+Math.random().toString(16).slice(2)}
+function showStatus(t){$('status').textContent=t;$('status').classList.remove('hidden')}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function makeMessage(){const from=$('person').value,to=$('recipient').value,text=$('body').value.trim();if(!text){showStatus('Escreva uma mensagem antes de salvar.');return null}if(from===to){showStatus('Escolha a outra pessoa como destinatária.');return null}
+ return {format:'entre-nos-dois-message',version:1,id:id(),from,to,title:$('title').value.trim(),text,createdAt:new Date().toISOString()}}
+function clearForm(){$('title').value='';$('body').value=''}
+function download(data,filename){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return blob}
+async function shareMessage(msg){const file=new File([JSON.stringify(msg,null,2)],'mensagem-para-'+msg.to.toLowerCase()+'.json',{type:'application/json'});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){try{await navigator.share({title:'Uma mensagem para '+msg.to,text:'Guardei uma mensagem para você no Entre Nós Dois 💙',files:[file]});showStatus('Mensagem salva. Selecione o aplicativo ou contato para compartilhar o arquivo.');return}catch(e){if(e.name==='AbortError'){showStatus('Mensagem salva. O compartilhamento foi cancelado; você ainda pode exportar o arquivo.');return}}}
+ download(msg,'mensagem-para-'+msg.to.toLowerCase()+'.json');showStatus('Mensagem salva e arquivo baixado. Agora é só anexá-lo na conversa com '+msg.to+'.')}
+function save(share){const msg=makeMessage();if(!msg)return;messages.unshift(msg);persist();clearForm();if(share)shareMessage(msg);else showStatus('Mensagem salva neste aparelho. Para a outra pessoa receber, use “Exportar minhas mensagens”.')}
+$('saveShare').addEventListener('click',()=>save(true));$('saveOnly').addEventListener('click',()=>save(false));
+$('person').addEventListener('change',()=>{$('recipient').value=$('person').value==='Davi'?'Lilinha':'Davi'});
+$('importBtn').addEventListener('click',()=>$('fileInput').click());
+$('fileInput').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const list=Array.isArray(data)?data:[data];let added=0;for(const m of list){if(m&&m.format==='entre-nos-dois-message'&&m.version===1&&m.id&&m.from&&m.to&&m.text&&!messages.some(x=>x.id===m.id)){messages.unshift(m);added++}}persist();showStatus(added?added+' mensagem(ns) importada(s) com sucesso.':'Nenhuma mensagem nova encontrada. Confira se o arquivo é do Entre Nós Dois.')}catch{showStatus('Não foi possível ler esse arquivo. Escolha um arquivo JSON exportado pelo Entre Nós Dois.')}e.target.value=''});
+$('exportBtn').addEventListener('click',()=>{const who=$('person').value;const own=messages.filter(m=>m.from===who);if(!own.length){showStatus('Você ainda não tem mensagens escritas para exportar.');return}download({format:'entre-nos-dois-backup',version:1,owner:who,exportedAt:new Date().toISOString(),messages:own},'backup-entre-nos-dois-'+who.toLowerCase()+'.json');showStatus('Backup das suas mensagens baixado.')});
+function render(){const who=$('person').value;const received=messages.filter(m=>m.to===who);const root=$('messages');if(!received.length){root.innerHTML='<div class="empty">Ainda não há mensagens recebidas por aqui. 💙</div>';return}
+ root.innerHTML=received.map(m=>`<article class="message"><div class="meta">${escapeHTML(m.from)} · ${new Date(m.createdAt).toLocaleString('pt-BR')}</div><h3>${escapeHTML(m.title||'Uma mensagem para você')}</h3><div class="bodytext">${escapeHTML(m.text)}</div></article>`).join('')}
+$('person').addEventListener('change',render);render();
+</script>
+</body>
+</html>
